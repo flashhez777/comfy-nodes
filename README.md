@@ -19,7 +19,7 @@ Clone into the ComfyUI custom nodes directory:
 
 ```powershell
 cd <ComfyUI-root>\custom_nodes
-git clone https://github.com/flashhez777/comfy-nodes.git
+git clone --branch feature/flash-performance-optimizer https://github.com/flashhez777/comfy-nodes.git
 ```
 
 Restart ComfyUI. The nodes appear under **Flash/Prompt Efficiency** and **Flash/Global Runtime**.
