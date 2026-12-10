@@ -18,6 +18,17 @@ The phrase “global optimization” means improving the whole workflow where th
 - No additional Python runtime packages; ComfyUI supplies PyTorch.
 - Unit tests cover parser safety, tokenizer structures, runtime guards and node registration.
 
+## Repository layout — one node per folder
+
+Every registered node has an isolated, purpose-named package under `nodes/`. Each package contains its own `node.py`, `__init__.py`, and node-specific `README.md`:
+
+- `nodes/prompt_compaction/` — Flash Prompt Compact.
+- `nodes/clip_token_audit/` — Flash CLIP Token Audit.
+- `nodes/runtime_profile/` — Flash Global Runtime Profile.
+- `nodes/system_gpu_report/` — Flash System / GPU Report.
+
+The root `nodes/__init__.py` is only the registration aggregator. Shared behavior remains in the root helper modules `prompt_tools.py` and `runtime.py`. Keep future node classes out of a central all-nodes implementation file; add a purpose folder and test its registration and node contract.
+
 ## Non-negotiable engineering constraints
 
 1. Preserve ComfyUI's default/automatic attention dispatch; never globally force one backend without model + hardware evidence.
