@@ -21,7 +21,7 @@ def apply_runtime_profile(
     if tf32_mode not in _VALID or cudnn_benchmark not in _VALID:
         raise ValueError(f"modes must be one of {sorted(_VALID)}")
 
-    notes = []
+    notes: list[str] = []
     cuda = getattr(torch_module, "cuda", None)
     available = bool(cuda is not None and cuda.is_available())
     version = getattr(torch_module, "version", None)
@@ -65,7 +65,8 @@ def apply_runtime_profile(
         cudnn = getattr(getattr(torch_module, "backends", None), "cudnn", None)
         if cudnn is not None and hasattr(cudnn, "benchmark"):
             cudnn.benchmark = cudnn_benchmark == "on"
-            notes.append(f"cuDNN benchmark {cudnn_benchmark}d")
+            state = "enabled" if cudnn_benchmark == "on" else "disabled"
+            notes.append(f"cuDNN benchmark {state}")
         else:
             notes.append("cuDNN benchmark control unavailable; no change made")
 
@@ -73,19 +74,21 @@ def apply_runtime_profile(
         "Settings are process-wide. TF32 mainly affects FP32 work; cuDNN "
         "benchmarking suits repeated stable shapes and can add warm-up overhead."
     )
-    return "\\n".join(notes)
+    return "\n".join(notes)
 
 
 def apply_environment_profile() -> str | None:
     """Read optional FLASH_COMFY_TF32 and FLASH_COMFY_CUDNN_BENCHMARK overrides."""
     tf32 = os.environ.get("FLASH_COMFY_TF32", "preserve").strip().lower()
-    benchmark = os.environ.get("FLASH_COMFY_CUDNN_BENCHMARK", "preserve").strip().lower()
+    benchmark = os.environ.get(
+        "FLASH_COMFY_CUDNN_BENCHMARK", "preserve"
+    ).strip().lower()
     if tf32 == "preserve" and benchmark == "preserve":
         return None
     try:
         import torch
         report = apply_runtime_profile(torch, tf32, benchmark)
-        _LOG.info("Flash Comfy runtime profile:\\n%s", report)
+        _LOG.info("Flash Comfy runtime profile:\n%s", report)
         return report
     except Exception as exc:
         message = f"Flash Comfy runtime profile was not applied: {exc}"
@@ -100,12 +103,15 @@ def build_system_report(torch_module: Any) -> str:
     cuda_version = getattr(torch_version, "cuda", None) or "not exposed"
     hip_version = getattr(torch_version, "hip", None)
     lines = [f"PyTorch: {version}"]
-    lines.append(f"Backend: ROCm {hip_version}" if hip_version else f"CUDA runtime: {cuda_version}")
+    lines.append(
+        f"Backend: ROCm {hip_version}"
+        if hip_version else f"CUDA runtime: {cuda_version}"
+    )
 
     cuda = getattr(torch_module, "cuda", None)
     if cuda is None or not cuda.is_available():
         lines.append("Accelerator: no CUDA-compatible device detected")
-        return "\\n".join(lines)
+        return "\n".join(lines)
 
     try:
         index = cuda.current_device()
@@ -118,14 +124,20 @@ def build_system_report(torch_module: Any) -> str:
             major, minor = cuda.get_device_capability(index)
             lines.append(f"Compute capability: {major}.{minor}")
             if not hip_version:
-                lines.append(f"TF32 hardware support: {'yes' if (major, minor) >= (8, 0) else 'no (requires 8.0+)'}")
+                lines.append(
+                    "TF32 hardware support: "
+                    + ("yes" if (major, minor) >= (8, 0) else "no (requires 8.0+)")
+                )
         except Exception:
             pass
         try:
             free, total = cuda.mem_get_info(index)
-            lines.append(f"VRAM free: {free / (1024 ** 3):.2f} / {total / (1024 ** 3):.2f} GiB")
+            lines.append(
+                f"VRAM free: {free / (1024 ** 3):.2f} / "
+                f"{total / (1024 ** 3):.2f} GiB"
+            )
         except Exception:
             pass
     except Exception as exc:
         lines.append(f"Accelerator details unavailable: {exc}")
-    return "\\n".join(lines)
+    return "\n".join(lines)
