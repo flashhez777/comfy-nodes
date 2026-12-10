@@ -6,12 +6,21 @@ A conservative ComfyUI custom-node pack for render-time diagnostics, opt-in PyTo
 
 ## Nodes
 
-| Node | Purpose |
-|---|---|
-| **Flash Prompt Compact (Exact Duplicates)** | Normalizes whitespace and optionally removes exact repeated top-level comma-separated clauses. Does not paraphrase, reorder or truncate. |
-| **Flash CLIP Token Audit** | Calls the connected ComfyUI `CLIP.tokenize()` and reports token slots/chunks by encoder. |
-| **Flash Global Runtime Profile** | Exposes opt-in PyTorch TF32 and cuDNN benchmark switches; defaults to preserving existing settings. |
-| **Flash System / GPU Report** | Reports PyTorch backend, detected accelerator, memory and compute capability without allocating model tensors. |
+| Node | Purpose-specific folder | Purpose |
+|---|---|---|
+| **Flash Prompt Compact (Exact Duplicates)** | [`nodes/prompt_compaction/`](nodes/prompt_compaction/README.md) | Normalizes whitespace and optionally removes exact repeated top-level comma-separated clauses. |
+| **Flash CLIP Token Audit** | [`nodes/clip_token_audit/`](nodes/clip_token_audit/README.md) | Calls the connected ComfyUI `CLIP.tokenize()` and reports token slots/chunks by encoder. |
+| **Flash Global Runtime Profile** | [`nodes/runtime_profile/`](nodes/runtime_profile/README.md) | Exposes opt-in PyTorch TF32 and cuDNN benchmark switches; preserves existing settings by default. |
+| **Flash System / GPU Report** | [`nodes/system_gpu_report/`](nodes/system_gpu_report/README.md) | Reports PyTorch backend, detected accelerator, memory and compute capability. |
+
+## Repository layout
+
+Each ComfyUI node has its own purpose-named package containing:
+- `node.py` — only that node's implementation.
+- `__init__.py` — package export.
+- `README.md` — node-specific inputs, outputs, behavior and limitations.
+
+The root `nodes/__init__.py` only assembles ComfyUI's registration mappings. Shared pure helpers remain in `prompt_tools.py` and `runtime.py`; they are not node-definition files.
 
 ## Install
 
@@ -19,7 +28,7 @@ Clone into the ComfyUI custom nodes directory:
 
 ```powershell
 cd <ComfyUI-root>\custom_nodes
-git clone --branch feature/flash-performance-optimizer https://github.com/flashhez777/comfy-nodes.git
+git clone https://github.com/flashhez777/comfy-nodes.git
 ```
 
 Restart ComfyUI. The nodes appear under **Flash/Prompt Efficiency** and **Flash/Global Runtime**.
