@@ -1,0 +1,9 @@
+[project]
+name = "flash-comfy-nodes"
+version = "0.1.0"
+description = "Conservative ComfyUI performance profiling and prompt-efficiency custom nodes."
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-only" }
+
+[tool.unittest]
+test-command = "python -m unittest discover -s tests -v"
